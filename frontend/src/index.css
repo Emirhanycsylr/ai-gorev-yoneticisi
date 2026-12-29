@@ -1,0 +1,30 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #f4f4f5;
+  background-color: #09090b;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.22), transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.18), transparent 40%);
+  background-attachment: fixed;
+  padding: 20px;
+}
+
+button {
+  font-family: inherit;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0);
+}

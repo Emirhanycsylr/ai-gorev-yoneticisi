@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# Veritabanı ve kişisel veriler
+gorevler.db
+gorevler.json
+gorevler.txt
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Notlar / OS
+komutlar.txt
+.DS_Store
