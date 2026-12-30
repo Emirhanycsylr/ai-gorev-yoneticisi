@@ -6,6 +6,8 @@ from database import baglan, tablo_olustur
 import json
 
 app = FastAPI()
+from dotenv import load_dotenv
+load_dotenv()
 client = genai.Client()
 
 app.add_middleware(
