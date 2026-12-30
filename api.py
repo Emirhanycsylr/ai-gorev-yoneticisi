@@ -124,3 +124,16 @@ def hedef_parcala(veri: Hedef):
         return {"eklenenler": eklenenler}
     except Exception as hata:
         raise HTTPException(status_code=500, detail=f"Hedef parçalanamadı: {hata}")
+
+@app.put("/gorevler/{gorev_id}/duzenle")
+def gorev_duzenle(gorev_id : int, yeni: YeniGorev):
+    conn = baglan()
+    imlec = conn.execute(
+        "Update gorevler SET ad = ? WHERE id = ?",
+        (yeni.ad, gorev_id)
+    )
+    conn.commit()
+    conn.close()
+    if imlec.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Görev değiştirelemedi.")
+    return {"id": gorev_id, "ad": yeni.ad}

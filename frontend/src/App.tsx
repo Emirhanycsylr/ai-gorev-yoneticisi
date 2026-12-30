@@ -54,6 +54,17 @@ function App() {
     gorevleriGetir();
   }
 
+  async function gorevDuzenle(id: number, eskiAd: string) {
+    const yeniAd = prompt("Yeni görev adı:", eskiAd);
+    if (!yeniAd || !yeniAd.trim()) return;
+    await fetch(`${API_URL}/gorevler/${id}/duzenle`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ad: yeniAd.trim() }),
+    });
+    gorevleriGetir();
+  }
+
   async function oneriAl() {
     setYukleniyor(true);
     setOneri("Yapay zeka düşünüyor...");
@@ -226,6 +237,20 @@ function App() {
                   }}
                 >
                   Sil
+                </button>
+                <button
+                  onClick={() => gorevDuzenle(g.id, g.ad)}
+                  style={{
+                    padding: "6px 10px",
+                    borderRadius: 8,
+                    border: "1px solid #3f3f46",
+                    background: "transparent",
+                    color: "#60a5fa",
+                    cursor: "pointer",
+                    fontSize: 12,
+                  }}
+                  >
+                  Düzenle
                 </button>
               </div>
             </li>
