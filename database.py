@@ -12,6 +12,7 @@ def tablo_olustur():
     conn.execute("""
         CREATE TABLE IF NOT EXISTS gorevler (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            kullanici TEXT NOT NULL DEFAULT 'genel',
             ad TEXT NOT NULL,
             bitti INTEGER NOT NULL DEFAULT 0
         )

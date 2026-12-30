@@ -23,17 +23,24 @@ tablo_olustur()
 
 class YeniGorev(BaseModel):
     ad: str
+    kullanici: str = "genel"
+
 class Hedef(BaseModel):
     hedef: str
+    kullanici: str = "genel"
+
 
 @app.get("/")
 def ana_sayfa():
     return {"mesaj": "Görev API çalışıyor!"}
 
 @app.get("/gorevler")
-def gorevleri_getir():
+def gorevleri_getir(kullanici: str = "genel"):
     conn = baglan()
-    satirlar = conn.execute("SELECT id, ad, bitti FROM gorevler").fetchall()
+    satirlar = conn.execute(
+        "SELECT id, ad, bitti FROM gorevler WHERE kullanici = ?",
+        (kullanici,)
+    ).fetchall()
     conn.close()
     return [
         {"id": s["id"], "ad": s["ad"], "bitti": bool(s["bitti"])}
@@ -44,8 +51,8 @@ def gorevleri_getir():
 def gorev_ekle(yeni: YeniGorev):
     conn = baglan()
     imlec = conn.execute(
-        "INSERT INTO gorevler (ad, bitti) VALUES (?, ?)",
-        (yeni.ad, 0)
+        "INSERT INTO gorevler (kullanici, ad, bitti) VALUES (?, ?, ?)",
+        (yeni.kullanici, yeni.ad, 0)
     )
     conn.commit()
     yeni_id = imlec.lastrowid
@@ -81,7 +88,10 @@ def gorev_sil(gorev_id: int):
 @app.get("/oneri")
 def oneri_al():
     conn = baglan()
-    satirlar = conn.execute("SELECT ad FROM gorevler WHERE bitti = 0").fetchall()
+    satirlar = conn.execute(
+        "SELECT ad FROM gorevler WHERE bitti = 0 AND kullanici = ?",
+        (kullanici,)
+    ).fetchall()
     conn.close()
 
     if len(satirlar) == 0:
@@ -119,9 +129,9 @@ def hedef_parcala(veri: Hedef):
         eklenenler = []
         for ad in alt_gorevler:
             imlec = conn.execute(
-                "INSERT INTO gorevler (ad, bitti) VALUES (?, ?)",
-                (str(ad), 0)
-            )
+                 "INSERT INTO gorevler (kullanici, ad, bitti) VALUES (?, ?, ?)",
+                  (veri.kullanici, str(ad), 0)
+                )
             eklenenler.append({"id": imlec.lastrowid, "ad": str(ad), "bitti": False})
         conn.commit()
         conn.close()

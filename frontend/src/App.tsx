@@ -12,23 +12,28 @@ function App() {
   const [filtre, setFiltre] = useState<Filtre>("tumu");
   const [hedef, setHedef] = useState("");
   const [parcaliyor, setParcaliyor] = useState(false);
+  const [kullanici, setKullanici] = useState(() => localStorage.getItem("kullanici") || "");
+  const [nickInput, setNickInput] = useState("");
 
-  async function gorevleriGetir() {
-    const res = await fetch(`${API_URL}/gorevler`);
+  async function gorevleriGetir(aktifKullanici = kullanici) {
+    if (!aktifKullanici) return;
+    const res = await fetch(`${API_URL}/gorevler?kullanici=${encodeURIComponent(aktifKullanici)}`);
     const data: Gorev[] = await res.json();
     setGorevler(data);
   }
 
   useEffect(() => {
-    gorevleriGetir();
-  }, []);
+    if (kullanici) {
+      gorevleriGetir(kullanici);
+    }
+  }, [kullanici]);
 
   async function gorevEkle() {
     if (!yeniGorev.trim()) return;
     await fetch(`${API_URL}/gorevler`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ad: yeniGorev.trim() }),
+      body: JSON.stringify({ ad: yeniGorev.trim(), kullanici }),
     });
     setYeniGorev("");
     gorevleriGetir();
@@ -63,7 +68,7 @@ function App() {
     setYukleniyor(true);
     setOneri("Yapay zeka düşünüyor...");
     try {
-      const res = await fetch(`${API_URL}/oneri`);
+      const res = await fetch(`${API_URL}/oneri?kullanici=${encodeURIComponent(kullanici)}`);
       const data = await res.json();
       setOneri(data.oneri || data.hata || "Bir hata oluştu.");
     } catch {
@@ -80,7 +85,7 @@ function App() {
       const res = await fetch(`${API_URL}/hedef-parcala`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ hedef: hedef.trim() }),
+        body: JSON.stringify({ hedef: hedef.trim(), kullanici }),
       });
       if (res.ok) {
         setHedef("");
@@ -100,6 +105,74 @@ function App() {
   const bitenSayisi = gorevler.filter((g) => g.bitti).length;
   const kalanSayisi = gorevler.length - bitenSayisi;
 
+    function girisYap() {
+    const temiz = nickInput.trim().toLowerCase();
+    if (!temiz) return;
+    localStorage.setItem("kullanici", temiz);
+    setKullanici(temiz);
+    setNickInput("");
+  }
+
+  function cikisYap() {
+    localStorage.removeItem("kullanici");
+    setKullanici("");
+    setGorevler([]);
+    setOneri("");
+  }
+
+  if (!kullanici) {
+    return (
+      <div
+        style={{
+          maxWidth: 420,
+          margin: "80px auto",
+          padding: 28,
+          background: "#18181b",
+          color: "#f4f4f5",
+          borderRadius: 16,
+          border: "1px solid #27272a",
+          textAlign: "center",
+        }}
+      >
+        <h1 style={{ margin: "0 0 8px" }}>AI Görev Yöneticisi</h1>
+        <p style={{ color: "#a1a1aa", fontSize: 14, marginBottom: 20 }}>
+          Kendi görev listene ulaşmak için kullanıcı adını yaz
+        </p>
+        <div style={{ display: "flex", gap: 8 }}>
+          <input
+            value={nickInput}
+            onChange={(e) => setNickInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && girisYap()}
+            placeholder="Örn: emir"
+            style={{
+              flex: 1,
+              padding: "10px 14px",
+              borderRadius: 10,
+              border: "1px solid #3f3f46",
+              background: "#09090b",
+              color: "#f4f4f5",
+              outline: "none",
+            }}
+          />
+          <button
+            onClick={girisYap}
+            style={{
+              padding: "10px 18px",
+              borderRadius: 10,
+              border: "none",
+              background: "#6366f1",
+              color: "#fff",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            Giriş
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       style={{
@@ -115,6 +188,13 @@ function App() {
       }}
     >
       <h1 style={{ margin: "0 0 6px", fontSize: 28 }}>AI Görev Yöneticisi</h1>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+        <span style={{ color: "#a78bfa", fontSize: 13 }}>👤 {kullanici}</span>
+        <button onClick={cikisYap} style={{ background: "transparent", border: "none", color: "#a1a1aa", cursor: "pointer", fontSize: 12 }}>
+          Çıkış
+        </button>
+      </div>
+
       <p style={{ margin: "0 0 20px", color: "#a1a1aa", fontSize: 14 }}>
         {gorevler.length} toplam · {kalanSayisi} yapılacak · {bitenSayisi} bitti
       </p>
