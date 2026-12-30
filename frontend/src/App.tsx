@@ -1,12 +1,6 @@
 import { useEffect, useState } from "react";
-
-interface Gorev {
-  id: number;
-  ad: string;
-  bitti: boolean;
-}
-
-type Filtre = "tumu" | "aktif" | "bitti";
+import type { Gorev, Filtre } from "./types";
+import { GorevItem } from "./components/GorevItem";
 
 const API_URL = "http://127.0.0.1:8000";
 
@@ -185,75 +179,13 @@ function App() {
           </li>
         ) : (
           filtrelenmis.map((g) => (
-            <li
+            <GorevItem
               key={g.id}
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "12px 14px",
-                marginBottom: 8,
-                borderRadius: 10,
-                background: "#09090b",
-                border: "1px solid #27272a",
-              }}
-            >
-              <span
-                style={{
-                  textDecoration: g.bitti ? "line-through" : "none",
-                  color: g.bitti ? "#71717a" : "#f4f4f5",
-                }}
-              >
-                {g.bitti ? "✓ " : "○ "}
-                {g.ad}
-              </span>
-              <div style={{ display: "flex", gap: 6 }}>
-                {!g.bitti && (
-                  <button
-                    onClick={() => gorevTamamla(g.id)}
-                    style={{
-                      padding: "6px 10px",
-                      borderRadius: 8,
-                      border: "none",
-                      background: "#16a34a",
-                      color: "#fff",
-                      cursor: "pointer",
-                      fontSize: 12,
-                    }}
-                  >
-                    Bitti
-                  </button>
-                )}
-                <button
-                  onClick={() => gorevSil(g.id)}
-                  style={{
-                    padding: "6px 10px",
-                    borderRadius: 8,
-                    border: "1px solid #3f3f46",
-                    background: "transparent",
-                    color: "#f87171",
-                    cursor: "pointer",
-                    fontSize: 12,
-                  }}
-                >
-                  Sil
-                </button>
-                <button
-                  onClick={() => gorevDuzenle(g.id, g.ad)}
-                  style={{
-                    padding: "6px 10px",
-                    borderRadius: 8,
-                    border: "1px solid #3f3f46",
-                    background: "transparent",
-                    color: "#60a5fa",
-                    cursor: "pointer",
-                    fontSize: 12,
-                  }}
-                  >
-                  Düzenle
-                </button>
-              </div>
-            </li>
+              gorev={g}
+              onTamamla={gorevTamamla}
+              onSil={gorevSil}
+              onDuzenle={gorevDuzenle}
+            />
           ))
         )}
       </ul>
