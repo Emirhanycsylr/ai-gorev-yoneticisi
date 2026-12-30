@@ -16,6 +16,8 @@ function App() {
   const [oneri, setOneri] = useState("");
   const [yukleniyor, setYukleniyor] = useState(false);
   const [filtre, setFiltre] = useState<Filtre>("tumu");
+  const [hedef, setHedef] = useState("");
+  const [parcaliyor, setParcaliyor] = useState(false);
 
   async function gorevleriGetir() {
     const res = await fetch(`${API_URL}/gorevler`);
@@ -63,6 +65,24 @@ function App() {
       setOneri("Backend'e bağlanılamadı. FastAPI çalışıyor mu?");
     } finally {
       setYukleniyor(false);
+    }
+  }
+  
+    async function hedefParcala() {
+    if (!hedef.trim()) return;
+    setParcaliyor(true);
+    try {
+      const res = await fetch(`${API_URL}/hedef-parcala`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hedef: hedef.trim() }),
+      });
+      if (res.ok) {
+        setHedef("");
+        gorevleriGetir();
+      }
+    } finally {
+      setParcaliyor(false);
     }
   }
 
@@ -212,7 +232,39 @@ function App() {
           ))
         )}
       </ul>
-
+              <div style={{ display: "flex", gap: 8, marginTop: 20 }}>
+        <input
+          value={hedef}
+          onChange={(e) => setHedef(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && hedefParcala()}
+          placeholder="Büyük hedef yaz (AI 4 göreve bölsün)..."
+          style={{
+            flex: 1,
+            padding: "10px 14px",
+            borderRadius: 10,
+            border: "1px solid #3f3f46",
+            background: "#09090b",
+            color: "#f4f4f5",
+            fontSize: 14,
+            outline: "none",
+          }}
+        />
+        <button
+          onClick={hedefParcala}
+          disabled={parcaliyor}
+          style={{
+            padding: "10px 16px",
+            borderRadius: 10,
+            border: "none",
+            background: parcaliyor ? "#3f3f46" : "#7c3aed",
+            color: "#fff",
+            fontWeight: 600,
+            cursor: parcaliyor ? "not-allowed" : "pointer",
+          }}
+        >
+          {parcaliyor ? "Bölüyor..." : "AI ile Parçala"}
+        </button>
+      </div>
       <button
         onClick={oneriAl}
         disabled={yukleniyor}

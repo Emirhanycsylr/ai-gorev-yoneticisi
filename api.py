@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from google import genai
 from database import baglan, tablo_olustur
+import json
 
 app = FastAPI()
 client = genai.Client()
@@ -18,6 +19,8 @@ tablo_olustur()
 
 class YeniGorev(BaseModel):
     ad: str
+class Hedef(BaseModel):
+    hedef: str
 
 @app.get("/")
 def ana_sayfa():
@@ -90,3 +93,34 @@ def oneri_al():
         return {"oneri": cevap.output_text}
     except Exception as hata:
         return {"hata": str(hata)}
+
+@app.post("/hedef-parcala")
+def hedef_parcala(veri: Hedef):
+    prompt = (
+        f"Şu hedefi gerçekleştirmek için kısa, net ve uygulanabilir 4 alt görev yaz: {veri.hedef}. "
+        'Sadece geçerli bir JSON dizisi olarak döndür, başka hiçbir açıklama veya ``` işareti ekleme. '
+        'Örnek: ["Görev 1", "Görev 2", "Görev 3", "Görev 4"]'
+    )
+    try:
+        cevap = client.interactions.create(
+            model="gemini-3.1-flash-lite",
+            input=prompt
+        )
+        ham_metin = cevap.output_text.strip()
+        # Eğer model yine de ```json ... ``` eklerse temizle
+        ham_metin = ham_metin.replace("```json", "").replace("```", "").strip()
+        alt_gorevler = json.loads(ham_metin)
+
+        conn = baglan()
+        eklenenler = []
+        for ad in alt_gorevler:
+            imlec = conn.execute(
+                "INSERT INTO gorevler (ad, bitti) VALUES (?, ?)",
+                (str(ad), 0)
+            )
+            eklenenler.append({"id": imlec.lastrowid, "ad": str(ad), "bitti": False})
+        conn.commit()
+        conn.close()
+        return {"eklenenler": eklenenler}
+    except Exception as hata:
+        raise HTTPException(status_code=500, detail=f"Hedef parçalanamadı: {hata}")
