@@ -17,3 +17,9 @@ frontend/dist/
 # Notlar / OS
 komutlar.txt
 .DS_Store
+
+# Eski ders ve ödev dosyaları
+ders*.py
+odev*.py
+yapilacaklar.py
+yapay-zeka/
