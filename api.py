@@ -12,7 +12,9 @@ client = genai.Client()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173",
+                   "https://ai-gorev-yoneticisi.vercel.app",
+                   ],
     allow_methods=["*"],
     allow_headers=["*"],
 )
