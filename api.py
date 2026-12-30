@@ -86,7 +86,7 @@ def gorev_sil(gorev_id: int):
     return {"mesaj": f"ID {gorev_id} silindi"}
 
 @app.get("/oneri")
-def oneri_al():
+def oneri_al(kullanici: str = "genel"):
     conn = baglan()
     satirlar = conn.execute(
         "SELECT ad FROM gorevler WHERE bitti = 0 AND kullanici = ?",
